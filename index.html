@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KRAFTPROJECT</title>
+<meta name="theme-color" content="#f2b11f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/kraftproject.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/kraftproject-192.png">
+<style>
+:root{--brand:#f2b11f;--ink:#1d1d1f;--mute:#5b6670;--bg:#e9edef;--card:#fff;--line:#d4dade;--bar:40px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif}
+#bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:stretch;background:var(--ink);color:#fff;z-index:10;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#home{font-family:inherit;display:flex;align-items:center;gap:8px;padding:0 14px;border:0;background:var(--brand);color:var(--ink);font-weight:700;font-size:14px;line-height:1;letter-spacing:.04em;cursor:pointer}
+#home img{width:22px;height:22px}
+#tabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tab{font-family:inherit;position:relative;display:flex;align-items:center;gap:7px;padding:0 16px;border:0;background:none;color:#c9d1d6;font-weight:600;font-size:13px;line-height:1;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.tab:hover{color:#fff;background:#2b2b2e}
+.tab.on{color:var(--ink);background:var(--bg)}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:transparent;flex:none}
+.tab.live .dot{background:#4caf50}
+.tab.on.live .dot{background:#2e7d32}
+.tab .x{display:none;margin-left:2px;width:18px;height:18px;border-radius:4px;line-height:18px;text-align:center;font-size:15px;color:inherit;opacity:.6}
+.tab.live .x{display:inline-block}
+.tab .x:hover{opacity:1;background:rgba(127,127,127,.25)}
+#frames{position:fixed;inset:var(--bar) 0 0 0}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+#frames iframe.on{display:block}
+#start{position:absolute;inset:0;overflow:auto;padding:5vh 20px 40px;display:none}
+#start.on{display:block}
+#start h1{margin:0 auto 6px;max-width:980px;font-size:26px;letter-spacing:.04em}
+#start p.sub{margin:0 auto 26px;max-width:980px;color:var(--mute)}
+.cards{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .08s,box-shadow .08s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);border-color:var(--brand)}
+.card .n{font-weight:700;font-size:19px;line-height:1.1;letter-spacing:.04em}
+.card .n small{display:block;margin-top:4px;font-weight:600;font-size:12px;line-height:1.2;letter-spacing:.02em;color:#b07d00}
+.card .d{color:var(--mute)}
+.card .go{margin-top:auto;align-self:flex-start;padding:8px 16px;border-radius:8px;background:var(--brand);font-weight:700}
+.card .st{font-size:12px;color:#2e7d32;min-height:16px}
+#flow{max-width:980px;margin:22px auto 0;color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,92vw);padding:12px 16px;border-radius:10px;background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;display:none}
+#toast.on{display:block}
+@media (max-width:560px){#home span{display:none}.tab{padding:0 11px}}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="home" title="Начало — избор на програма"><img src="icons/kraftproject.svg" alt=""><span>KRAFTPROJECT</span></button>
+  <nav id="tabs"></nav>
+</div>
+<div id="frames">
+  <section id="start">
+    <h1>KRAFTPROJECT</h1>
+    <p class="sub">М Плюс Мебели — избери коя програма да стартира. Отворените програми остават заредени в табовете горе, докато ги затвориш.</p>
+    <div class="cards" id="cards"></div>
+    <p id="flow">Обичайният ред: <b>KRAFTSPACE</b> (размери на обекта) → <b>KRAFTPLAN</b> (мебели, 3D, детайли) → <b>KRAFTCUT</b> (разкрой на плоскости).</p>
+  </section>
+</div>
+<div id="toast"></div>
+<script>
+/* KRAFTPROJECT — обща обвивка за трите програми. Всяка програма си живее в своето хранилище и се отваря в таб (iframe)
+   от същия адрес dalgiq84.github.io, така че данните и офлайн работата ѝ остават същите. */
+const APPS=[
+  {id:'space',name:'KRAFTSPACE',sub:'Размери',url:'../kraftspace/',desc:'Взимане на размери на обекти с Bosch GLM по Bluetooth — стаи, стени, отвори.',ext:['.kspace']},
+  {id:'plan', name:'KRAFTPLAN', sub:'Мебели',  url:'../mebelen-konstruktor/',desc:'Параметрични мебели по мярка — 3D, план, детайли, фрезовки.',ext:['.kraft']},
+  {id:'cut',  name:'KRAFTCUT',  sub:'Разкрой', url:'../kraftcut/',desc:'Разкрой на плоскости — подреждане по листове, ред на рязане, остатъци.',ext:['.kcut']}
+];
+const $=s=>document.querySelector(s), frames=$('#frames'), tabs=$('#tabs'), start=$('#start');
+const live={}; let cur=null;
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||4000)}
+
+APPS.forEach(a=>{
+  const b=document.createElement('button');b.className='tab';b.dataset.id=a.id;b.title=a.desc;
+  b.innerHTML=`<span class="dot"></span>${a.name}<span class="x" title="Затвори програмата">×</span>`;
+  b.onclick=e=>{if(e.target.classList.contains('x')){e.stopPropagation();closeApp(a.id)}else show(a.id)};
+  tabs.appendChild(b);
+  const c=document.createElement('button');c.className='card';c.dataset.id=a.id;
+  c.innerHTML=`<div class="n">${a.name}<small>${a.sub}</small></div><div class="d">${a.desc}</div><div class="st"></div><div class="go">Стартирай</div>`;
+  c.onclick=()=>show(a.id);
+  $('#cards').appendChild(c);
+});
+const appById=id=>APPS.find(a=>a.id===id);
+
+function open(id){ /* зарежда програмата веднъж; после само се показва/скрива, без да се губи работата */
+  if(live[id])return live[id];
+  const a=appById(id),f=document.createElement('iframe');
+  f.src=a.url;f.title=a.name;
+  f.allow='bluetooth; clipboard-read; clipboard-write; fullscreen; camera; local-fonts; web-share; window-management';
+  f.ready=new Promise(r=>f.addEventListener('load',()=>{watchTitle(id);r(f)},{once:false}));
+  frames.appendChild(f);live[id]=f;mark();return f;
+}
+function show(id){
+  cur=id;
+  if(id){open(id)}
+  start.classList.toggle('on',!id);
+  for(const k in live)live[k].classList.toggle('on',k===id);
+  mark();
+  const a=id&&appById(id);document.title=a?a.name+' · KRAFTPROJECT':'KRAFTPROJECT';
+  try{history.replaceState(null,'',id?'?app='+id:location.pathname)}catch(e){}
+  if(id)setTimeout(()=>{try{live[id].contentWindow.focus()}catch(e){}},0);
+}
+function closeApp(id){
+  const f=live[id];if(!f)return;
+  if(!confirmClose(f))return;
+  f.remove();delete live[id];if(cur===id)show(null);else mark();
+}
+function confirmClose(f){ /* ако програмата пита за незаписани промени (beforeunload), питаме и тук */
+  try{const w=f.contentWindow,ev=new w.Event('beforeunload',{cancelable:true});w.dispatchEvent(ev);
+    if(ev.defaultPrevented)return confirm('Програмата може да има незаписани промени. Да се затвори ли?')}catch(e){}
+  return true;
+}
+function mark(){
+  tabs.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.id===cur);t.classList.toggle('live',!!live[t.dataset.id])});
+  document.querySelectorAll('.card').forEach(c=>{c.querySelector('.st').textContent=live[c.dataset.id]?'● Отворена — продължи оттам, където беше':'';c.querySelector('.go').textContent=live[c.dataset.id]?'Към програмата':'Стартирай'});
+}
+function watchTitle(id){ /* заглавието на прозореца следва отворения проект в програмата */
+  try{const d=live[id].contentDocument,el=d.querySelector('title');if(!el)return;
+    const upd=()=>{if(cur===id){const t=d.title||appById(id).name;document.title=(t.includes(appById(id).name)?t:appById(id).name+' — '+t)+' · KRAFTPROJECT'}};
+    new MutationObserver(upd).observe(el,{childList:true,characterData:true,subtree:true});upd()}catch(e){}
+}
+$('#home').onclick=()=>show(null);
+
+/* Двоен клик върху файл (.kraft, .kspace, .kcut), когато KRAFTPROJECT е инсталиран — отваря се в правилния таб.
+   Програмата приема файла чрез window.kraftOpen(handle, ext), ако го има; иначе — резервни пътища по-долу. */
+async function openFile(h){
+  const n=(h.name||'').toLowerCase(),ext=(n.match(/\.(kraft|kspace|kcut)(\.txt|\.json)?$/)||[])[1];
+  const id=ext==='kcut'?'cut':(ext==='kraft'||ext==='kspace')?'plan':null;
+  if(!id){toast('Непознат файл: '+h.name);return}
+  show(id);const f=live[id];await f.ready;
+  const w=f.contentWindow;
+  for(let i=0;i<40&&!w.kraftOpen&&!(id==='plan'&&w.loadProject);i++)await new Promise(r=>setTimeout(r,100));
+  try{
+    if(typeof w.kraftOpen==='function'){await w.kraftOpen(h,'.'+ext);return}
+    if(id==='plan'){ /* резервно за KRAFTPLAN — глобалните функции за отваряне и внос */
+      const t=await (await h.getFile()).text();
+      if(ext==='kspace'&&typeof w.importKspace==='function'){w.importKspace(t);return}
+      if(ext==='kraft'&&typeof w.loadProject==='function'){w.loadProject(t);const o=w.document.getElementById('ovStart');if(o)o.hidden=true;
+        toast('Отворен „'+h.name+'“. За запис в същия файл използвай „Запиши като…“ веднъж.',6000);return}
+    }
+  }catch(e){toast('Файлът не може да се отвори: '+h.name);return}
+  toast(appById(id).name+' е отворена. Отвори „'+h.name+'“ от менюто на програмата (Файл → Отвори).',7000);
+}
+if('launchQueue' in window)launchQueue.setConsumer(async lp=>{if(lp&&lp.files&&lp.files.length){for(const h of lp.files)await openFile(h)}});
+
+const q=new URLSearchParams(location.search).get('app');
+show(appById(q)?q:null);
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
