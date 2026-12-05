@@ -8,55 +8,68 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/kraftproject.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/kraftproject-192.png">
+<script src="libs/three.min.js" defer></script>
 <style>
-:root{--brand:#f2b11f;--ink:#1d1d1f;--mute:#5b6670;--bg:#e9edef;--card:#fff;--line:#d4dade;--bar:40px}
+:root{--brand:#f2b11f;--brand-d:#b07d00;--ink:#1d1d1f;--mute:#5b6670;--bg:#eef1f3;--card:#fff;--line:#dde3e7;--bar:46px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif}
-#bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:stretch;background:var(--ink);color:#fff;z-index:10;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-#home{font-family:inherit;display:flex;align-items:center;gap:8px;padding:0 14px;border:0;background:var(--brand);color:var(--ink);font-weight:700;font-size:14px;line-height:1;letter-spacing:.04em;cursor:pointer}
-#home img{width:22px;height:22px}
-#tabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
-.tab{font-family:inherit;position:relative;display:flex;align-items:center;gap:7px;padding:0 16px;border:0;background:none;color:#c9d1d6;font-weight:600;font-size:13px;line-height:1;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
-.tab:hover{color:#fff;background:#2b2b2e}
-.tab.on{color:var(--ink);background:var(--bg)}
-.tab .dot{width:7px;height:7px;border-radius:50%;background:transparent;flex:none}
-.tab.live .dot{background:#4caf50}
-.tab.on.live .dot{background:#2e7d32}
-.tab .x{display:none;margin-left:2px;width:18px;height:18px;border-radius:4px;line-height:18px;text-align:center;font-size:15px;color:inherit;opacity:.6}
+button{font-family:inherit}
+.k{font-weight:800;letter-spacing:.06em}.k i{font-style:normal;color:var(--brand)}
+#bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:stretch;background:#0d0d0e;border-bottom:1px solid #2a2a2d;z-index:10;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#home{display:flex;align-items:center;gap:9px;padding:0 16px 0 12px;border:0;border-right:1px solid #2a2a2d;background:none;color:#fff;font-size:15px;cursor:pointer}
+#home img{width:26px;height:26px;border-radius:6px}
+#home:hover{background:#1c1c1f}
+#home.on{box-shadow:inset 0 -3px 0 var(--brand)}
+#tabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding-left:4px}
+.tab{position:relative;display:flex;align-items:center;gap:8px;margin:6px 2px 0;padding:0 12px 6px;border:0;border-radius:9px 9px 0 0;background:none;color:#a3a8ad;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab img{width:22px;height:22px;border-radius:5px;opacity:.75;filter:grayscale(.4)}
+.tab .k i{color:var(--brand)}
+.tab:hover{background:#1c1c1f;color:#fff}
+.tab:hover img,.tab.on img{opacity:1;filter:none}
+.tab.on{color:#fff;background:#232327;box-shadow:inset 0 -3px 0 var(--brand)}
+.tab .dot{position:absolute;left:8px;top:5px;width:7px;height:7px;border-radius:50%;background:#43a047;border:1.5px solid #0d0d0e;display:none}
+.tab.live .dot{display:block}
+.tab .x{display:none;margin-left:2px;width:20px;height:20px;border-radius:5px;line-height:19px;text-align:center;font-size:16px;color:#8b8f94}
 .tab.live .x{display:inline-block}
-.tab .x:hover{opacity:1;background:rgba(127,127,127,.25)}
+.tab .x:hover{color:#fff;background:#c62828}
 #frames{position:fixed;inset:var(--bar) 0 0 0}
 #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
 #frames iframe.on{display:block}
-#start{position:absolute;inset:0;overflow:auto;padding:5vh 20px 40px;display:none}
+#start{position:absolute;inset:0;overflow:hidden;display:none;color:#141416;background:radial-gradient(ellipse 900px 600px at 65% 55%,#f7c544,#eaa710 75%)}
 #start.on{display:block}
-#start h1{margin:0 auto 6px;max-width:980px;font-size:26px;letter-spacing:.04em}
-#start p.sub{margin:0 auto 26px;max-width:980px;color:var(--mute)}
-.cards{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.card{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .08s,box-shadow .08s}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);border-color:var(--brand)}
-.card .n{font-weight:700;font-size:19px;line-height:1.1;letter-spacing:.04em}
-.card .n small{display:block;margin-top:4px;font-weight:600;font-size:12px;line-height:1.2;letter-spacing:.02em;color:#b07d00}
-.card .d{color:var(--mute)}
-.card .go{margin-top:auto;align-self:flex-start;padding:8px 16px;border-radius:8px;background:var(--brand);font-weight:700}
-.card .st{font-size:12px;color:#2e7d32;min-height:16px}
-#flow{max-width:980px;margin:22px auto 0;color:var(--mute);font-size:13px}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px);background-size:32px 32px}
+#scene,#lines,#arc{position:absolute;inset:0;pointer-events:none}
+#head{position:absolute;left:50px;top:34px;z-index:2}
+#head h1{margin:0;font-size:42px;line-height:1}#head h1 i{color:#fff}
+#head p{margin:8px 0 0;color:#4a3504;font-weight:600}
+.dim{position:absolute;z-index:1;font:800 14px Consolas,monospace;color:#141416;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.card{position:absolute;z-index:2;width:170px;height:170px;border-radius:22px;border:0;background:#fff;box-shadow:0 14px 34px rgba(80,50,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:#141416;font-size:13px;transition:transform .15s,box-shadow .15s}
+.card img{width:72px;height:72px;border-radius:18px}
+.card .k{font-size:17px}.card .k i{color:#d99a00}
+.card small{color:#5b6670;margin-top:-6px}
+.card .n{position:absolute;right:14px;top:9px;font-size:13px;font-weight:800;color:#b07d00}
+.card .st{position:absolute;left:12px;top:11px;width:9px;height:9px;border-radius:50%;background:#43a047;display:none}
+.card.live .st{display:block}
+.card:hover,.card:focus-visible{outline:none;transform:translateY(-4px);box-shadow:0 0 0 2px #141416,0 18px 44px rgba(80,50,0,.45)}
+#foot{position:absolute;right:16px;bottom:12px;z-index:2;color:#4a3504;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(247,197,68,.85)}
+@media (max-width:480px){.card{width:112px!important;height:112px!important;gap:6px}.card img{width:44px!important;height:44px!important;border-radius:12px}.card .k{font-size:12px}.card small{font-size:11px}.card .n{font-size:11px;right:9px;top:6px}}
+@media (max-width:760px){#head{left:20px;top:20px}#head h1{font-size:30px}.card{width:140px;height:140px}.card img{width:56px;height:56px}#foot{display:none}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,92vw);padding:12px 16px;border-radius:10px;background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;display:none}
 #toast.on{display:block}
-@media (max-width:560px){#home span{display:none}.tab{padding:0 11px}}
+@media (max-width:560px){#home .k{display:none}.tab{padding:0 9px 6px}.tab .nm{display:none}.tab.on .nm{display:inline}}
 </style>
 </head>
 <body>
 <div id="bar">
-  <button id="home" title="Начало — избор на програма"><img src="icons/kraftproject.svg" alt=""><span>KRAFTPROJECT</span></button>
+  <button id="home" title="Начало — избор на програма"><img src="icons/kraftproject.svg" alt=""><span class="k">KRAFT<i>PROJECT</i></span></button>
   <nav id="tabs"></nav>
 </div>
 <div id="frames">
   <section id="start">
-    <h1>KRAFTPROJECT</h1>
-    <p class="sub">М Плюс Мебели — избери коя програма да стартира. Отворените програми остават заредени в табовете горе, докато ги затвориш.</p>
-    <div class="cards" id="cards"></div>
-    <p id="flow">Обичайният ред: <b>KRAFTSPACE</b> (размери на обекта) → <b>KRAFTPLAN</b> (мебели, 3D, детайли) → <b>KRAFTCUT</b> (разкрой на плоскости).</p>
+    <div id="grid"></div><div id="scene"></div><canvas id="lines"></canvas><svg id="arc"></svg>
+    <div id="head"><h1 class="k">KRAFT<i>PROJECT</i></h1><p>М Плюс Мебели · от замера до разкроя</p></div>
+    <div id="cards"></div>
+    <div id="foot">Отворените програми остават заредени в табовете горе · „×“ на таба я затваря</div>
   </section>
 </div>
 <div id="toast"></div>
@@ -64,21 +77,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 /* KRAFTPROJECT — обща обвивка за трите програми. Всяка програма си живее в своето хранилище и се отваря в таб (iframe)
    от същия адрес dalgiq84.github.io, така че данните и офлайн работата ѝ остават същите. */
 const APPS=[
-  {id:'space',name:'KRAFTSPACE',sub:'Размери',url:'../kraftspace/',desc:'Взимане на размери на обекти с Bosch GLM по Bluetooth — стаи, стени, отвори.',ext:['.kspace']},
-  {id:'plan', name:'KRAFTPLAN', sub:'Мебели',  url:'../mebelen-konstruktor/',desc:'Параметрични мебели по мярка — 3D, план, детайли, фрезовки.',ext:['.kraft']},
-  {id:'cut',  name:'KRAFTCUT',  sub:'Разкрой', url:'../kraftcut/',desc:'Разкрой на плоскости — подреждане по листове, ред на рязане, остатъци.',ext:['.kcut']}
+  {id:'space',name:'KRAFTSPACE',sfx:'SPACE',icon:'icons/apps/kraftspace.png',sub:'1 · Размери',url:'../kraftspace/',desc:'Взимане на размери на обекти с Bosch GLM по Bluetooth — стаи, стени, отвори.',ext:['.kspace']},
+  {id:'plan', name:'KRAFTPLAN', sfx:'PLAN',icon:'icons/apps/kraftplan.png',sub:'2 · Мебели',  url:'../mebelen-konstruktor/',desc:'Параметрични мебели по мярка — 3D, план, детайли, фрезовки.',ext:['.kraft']},
+  {id:'cut',  name:'KRAFTCUT',  sfx:'CUT',icon:'icons/apps/kraftcut.png',sub:'3 · Разкрой', url:'../kraftcut/',desc:'Разкрой на плоскости — подреждане по листове, ред на рязане, остатъци.',ext:['.kcut']}
 ];
 const $=s=>document.querySelector(s), frames=$('#frames'), tabs=$('#tabs'), start=$('#start');
 const live={}; let cur=null;
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||4000)}
 
-APPS.forEach(a=>{
+const kn=a=>`<span class="k">KRAFT<i>${a.sfx}</i></span>`;
+APPS.forEach((a,i)=>{
   const b=document.createElement('button');b.className='tab';b.dataset.id=a.id;b.title=a.desc;
-  b.innerHTML=`<span class="dot"></span>${a.name}<span class="x" title="Затвори програмата">×</span>`;
+  b.innerHTML=`<span class="dot"></span><img src="${a.icon}" alt=""><span class="nm">${kn(a)}</span><span class="x" title="Затвори програмата">×</span>`;
   b.onclick=e=>{if(e.target.classList.contains('x')){e.stopPropagation();closeApp(a.id)}else show(a.id)};
   tabs.appendChild(b);
-  const c=document.createElement('button');c.className='card';c.dataset.id=a.id;
-  c.innerHTML=`<div class="n">${a.name}<small>${a.sub}</small></div><div class="d">${a.desc}</div><div class="st"></div><div class="go">Стартирай</div>`;
+  const c=document.createElement('button');c.className='card';c.dataset.id=a.id;c.title=a.desc;
+  c.innerHTML=`<span class="st" title="Отворена"></span><span class="n">0${i+1}</span><img src="${a.icon}" alt=""><span>${kn(a)}</span><small>${a.sub.replace(/^\d · /,'')}</small>`;
   c.onclick=()=>show(a.id);
   $('#cards').appendChild(c);
 });
@@ -95,7 +109,7 @@ function open(id){ /* зарежда програмата веднъж; посл
 function show(id){
   cur=id;
   if(id){open(id)}
-  start.classList.toggle('on',!id);
+  start.classList.toggle('on',!id);if(!id&&window.Home)Home.layout();
   for(const k in live)live[k].classList.toggle('on',k===id);
   mark();
   const a=id&&appById(id);document.title=a?a.name+' · KRAFTPROJECT':'KRAFTPROJECT';
@@ -114,7 +128,8 @@ function confirmClose(f){ /* ако програмата пита за неза�
 }
 function mark(){
   tabs.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.id===cur);t.classList.toggle('live',!!live[t.dataset.id])});
-  document.querySelectorAll('.card').forEach(c=>{c.querySelector('.st').textContent=live[c.dataset.id]?'● Отворена — продължи оттам, където беше':'';c.querySelector('.go').textContent=live[c.dataset.id]?'Към програмата':'Стартирай'});
+  $('#home').classList.toggle('on',!cur);
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('live',!!live[c.dataset.id]));
 }
 function watchTitle(id){ /* заглавието на прозореца следва отворения проект в програмата */
   try{const d=live[id].contentDocument,el=d.querySelector('title');if(!el)return;
@@ -147,6 +162,61 @@ if('launchQueue' in window)launchQueue.setConsumer(async lp=>{if(lp&&lp.files&&l
 
 const q=new URLSearchParams(location.search).get('app');
 show(appById(q)?q:null);
+
+
+/* Начален екран: кухня в 3D (черни линии върху жълто), която при отваряне е сглобена и за ~3 сек се разглобява на детайли.
+   Програмите са в дъга вляво, по скала като на ролетка. */
+window.addEventListener('load',()=>{if(!window.THREE)return;
+  const host=$('#start'),scn=$('#scene'),cv=$('#lines'),arc=$('#arc'),cx2=cv.getContext('2d');
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});scn.appendChild(R.domElement);
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,10,50000);
+  const mMain={},mBack={},fill=new THREE.MeshBasicMaterial({color:0x141416,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide});
+  const G=new THREE.Group(),P=new THREE.Group();P.add(G);S.add(P);
+  const PARTS=[],tk=18,EX=.8*380;
+  function p(w,h,d,x,y,z,dx,dy,dz,back){const g=new THREE.BoxGeometry(w,h,d),e=new THREE.EdgesGeometry(g),m=new THREE.Mesh(g,fill);G.add(m);
+    PARTS.push({m,e:e.attributes.position,o:new THREE.Vector3(x+w/2,y+h/2,z+d/2),dir:new THREE.Vector3(dx,dy,dz),back})}
+  function carcass(x0,y0,W,H,D,front){p(tk,H,D,x0,y0,0,-1,0,0);p(tk,H,D,x0+W-tk,y0,0,1,0,0);p(W-2*tk,tk,D,x0+tk,y0,0,0,-.7,0);p(W-2*tk,tk,D,x0+tk,y0+H-tk,0,0,.7,0);p(W-2*tk,H-2*tk,4,x0+tk,y0+tk,-4,0,0,-1,1);front(x0,y0,W,H,D)}
+  [0,600,1200,1800].forEach((x,i)=>{
+    carcass(x,100,600,720,560,(x,y,W,H,D)=>{if(i===1){[0,1,2].forEach(k=>p(W-4,H/3-4,tk,x+2,y+2+k*H/3,D,0,(k-1)*.35,1.2))}else p(W-4,H-4,tk,x+2,y+2,D,0,0,1.2)});
+    carcass(x,1450,600,700,320,(x,y,W,H,D)=>p(W-4,H-4,tk,x+2,y+2,D,0,0,1))});
+  p(2400,38,600,0,820,0,0,.9,0);
+  const SZ=[2400,2100,580];G.position.set(-SZ[0]/2,-SZ[1]/2,-SZ[2]/2);P.rotation.y=-.35;
+  const d1=document.createElement('div'),d2=document.createElement('div');d1.className=d2.className='dim';d1.textContent='2400 мм';d2.textContent='2100 мм';host.append(d1,d2);
+  let W=0,H=0,K=0,narrow=false;const v=new THREE.Vector3();
+  const pr=p3=>{v.copy(p3).project(C);return [(v.x+1)/2*W,(1-v.y)/2*H]};
+  function frame(k){K=k;const e=k*EX;
+    PARTS.forEach(r=>r.m.position.copy(r.o).addScaledVector(r.dir,e));P.updateMatrixWorld(true);R.render(S,C);
+    cx2.clearRect(0,0,W,H);cx2.lineCap=cx2.lineJoin='round';
+    PARTS.forEach(r=>{const mw=r.m.matrixWorld,a=r.e;
+      cx2.strokeStyle=r.back?'rgba(20,20,22,.5)':'#141416';cx2.lineWidth=r.back?1.4:2.4;cx2.setLineDash([]);cx2.globalAlpha=1;cx2.beginPath();
+      for(let i=0;i<a.count;i+=2){const s1=pr(new THREE.Vector3(a.getX(i),a.getY(i),a.getZ(i)).applyMatrix4(mw)),s2=pr(new THREE.Vector3(a.getX(i+1),a.getY(i+1),a.getZ(i+1)).applyMatrix4(mw));cx2.moveTo(...s1);cx2.lineTo(...s2)}cx2.stroke();
+      if(k>.02&&r.dir.lengthSq()){const o=pr(r.o.clone().applyMatrix4(G.matrixWorld)),q2=pr(r.m.position.clone().applyMatrix4(G.matrixWorld));
+        cx2.strokeStyle='#141416';cx2.lineWidth=1.2;cx2.setLineDash([6,7]);cx2.globalAlpha=.45*Math.min(1,k*3);cx2.beginPath();cx2.moveTo(...o);cx2.lineTo(...q2);cx2.stroke()}});
+    cx2.globalAlpha=1;cx2.setLineDash([]);
+    const wp=(a,b,c)=>new THREE.Vector3(a,b,c).applyMatrix4(G.matrixWorld);
+    [[d1,wp(SZ[0]/2,SZ[1]+e*.9+60,0)],[d2,wp(SZ[0]+e+80,SZ[1]/2,0)]].forEach(([d,p3])=>{const s2=pr(p3);d.style.left=s2[0]+'px';d.style.top=s2[1]+'px';d.style.opacity=Math.min(1,k*1.5)});
+  }
+  function layout(){const r=host.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;narrow=W<900;const dp=Math.min(2,devicePixelRatio||1);
+    R.setPixelRatio(dp);R.setSize(W,H);cv.width=W*dp;cv.height=H*dp;cv.style.width=W+'px';cv.style.height=H+'px';cx2.setTransform(dp,0,0,dp,0,0);
+    C.aspect=W/H;const zm=narrow?.7:1;C.position.set(3200,2300,5200).multiplyScalar(1/zm);C.lookAt(0,0,0);C.updateProjectionMatrix();
+    P.position.set(narrow?0:Math.min(1100,W*.8),narrow?-200:0,0);
+    // карти по дъгата + скала
+    const cards=[...document.querySelectorAll('#cards .card')],cw=cards[0].offsetWidth,cy=H/2+60,R2=narrow?300:Math.max(260,Math.min(420,(cy-cw/2-130)/Math.sin(37*Math.PI/180))),c0=220-R2;
+    const ang=[-37,0,37].map(a=>a*Math.PI/180);
+    if(narrow){cards.forEach((c,i)=>{c.style.left=(W/2-cw*1.5-12+i*(cw+12))+'px';c.style.top=(H-cw-30)+'px'});arc.innerHTML='';}
+    else{cards.forEach((c,i)=>{c.style.left=(c0+R2*Math.cos(ang[i])-cw/2)+'px';c.style.top=(cy+R2*Math.sin(ang[i])-cw/2)+'px'});
+      let t='';for(let a=-55;a<=55;a+=2.5){const r_=a*Math.PI/180,big=Math.abs(a%10)<.1,r1=R2+8,r3=R2+(big?34:18);
+        t+=`<line x1="${c0+r1*Math.cos(r_)}" y1="${cy+r1*Math.sin(r_)}" x2="${c0+r3*Math.cos(r_)}" y2="${cy+r3*Math.sin(r_)}" stroke="#141416" stroke-opacity="${big?.8:.4}" stroke-width="${big?3.2:1.6}"/>`;
+        if(big&&a%20===0)t+=`<text x="${c0+(R2+60)*Math.cos(r_)}" y="${cy+(R2+60)*Math.sin(r_)+4}" fill="#141416" fill-opacity=".75" font-family="Consolas,monospace" font-size="12" font-weight="700" text-anchor="middle">${(a+60)*10}</text>`}
+      arc.setAttribute('width',W);arc.setAttribute('height',H);
+      arc.innerHTML=`<path d="M${c0+R2*Math.cos(-.85)} ${cy+R2*Math.sin(-.85)} A${R2} ${R2} 0 0 1 ${c0+R2*Math.cos(.85)} ${cy+R2*Math.sin(.85)}" fill="none" stroke="#141416" stroke-opacity=".45" stroke-width="2.6" stroke-dasharray="6 8"/>`+t}
+    frame(K)}
+  window.Home={layout};addEventListener('resize',()=>{if(start.classList.contains('on'))layout()});
+  layout();
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,DEL=.8,DUR=2.8;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){frame(1)}
+  else{const t0=performance.now();(function loop(){const t=(performance.now()-t0)/1000;if(start.classList.contains('on'))frame(ease(Math.min(1,Math.max(0,(t-DEL)/DUR))));else K=1;if(t<DEL+DUR+.1&&K<1)requestAnimationFrame(loop)})()}
+});
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
