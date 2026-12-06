@@ -58,6 +58,16 @@ button{font-family:inherit}
 @media (max-width:760px){#head{left:20px;top:20px}#head h1{font-size:30px}#foot{display:none}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,92vw);padding:12px 16px;border-radius:10px;background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;display:none}
 #toast.on{display:block}
+#pin{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(13,13,14,.55);backdrop-filter:blur(3px)}
+#pin.on{display:flex}
+#pin form{width:min(340px,92vw);padding:24px 22px 20px;border-radius:20px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+#pin img{width:64px;height:64px;border-radius:14px}
+#pin h3{margin:10px 0 4px;font-size:17px}#pin p{margin:0 0 14px;color:var(--mute);font-size:13px}
+#pin input{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;font:700 24px Consolas,monospace;letter-spacing:.4em;text-align:center}
+#pin input:focus{outline:none;border-color:var(--brand)}
+#pin .err{min-height:18px;margin:8px 0 4px;color:#c62828;font-size:13px}
+#pin .row{display:flex;gap:8px}#pin button{flex:1;padding:11px;border-radius:11px;border:0;font-weight:700;font-size:14px;cursor:pointer}
+#pin .ok{background:#141416;color:#fff}#pin .no{background:#eef1f3;color:#141416}
 @media (max-width:560px){#home .k{display:none}.tab{padding:0 9px 6px}.tab .nm{display:none}.tab.on .nm{display:inline}}
 </style>
 </head>
@@ -75,6 +85,9 @@ button{font-family:inherit}
   </section>
 </div>
 <div id="toast"></div>
+<div id="pin"><form autocomplete="off"><img alt=""><h3></h3><p></p>
+  <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off"><div class="err"></div>
+  <div class="row"><button type="button" class="no">Отказ</button><button type="submit" class="ok">Влез</button></div></form></div>
 <script>
 /* KRAFTPROJECT — обща обвивка за трите програми. Всяка програма си живее в своето хранилище и се отваря в таб (iframe)
    от същия адрес dalgiq84.github.io, така че данните и офлайн работата ѝ остават същите. */
@@ -105,7 +118,7 @@ APPS.forEach((a,i)=>{
 });
 const appById=id=>APPS.find(a=>a.id===id);
 
-function open(id){ /* зарежда програмата веднъж; после само се показва/скрива, без да се губи работата */
+function openApp(id){ /* зарежда програмата веднъж; после само се показва/скрива, без да се губи работата */
   if(live[id])return live[id];
   const a=appById(id),f=document.createElement('iframe');
   f.src=a.url;f.title=a.name;
@@ -113,7 +126,34 @@ function open(id){ /* зарежда програмата веднъж; посл
   f.ready=new Promise(r=>f.addEventListener('load',()=>{watchTitle(id);r(f)},{once:false}));
   frames.appendChild(f);live[id]=f;mark();return f;
 }
-function openExternal(a){ /* claude.ai не може да е в таб — отделен прозорец с име, така че второ натискане го вдига, а не отваря нов */
+/* Код за KRAFTOFFER и KRAFTBALANCE. Кодът се задава при първото отваряне на всяко устройство и се пази само като хеш
+   (никога като текст) в това устройство. Пита се веднъж, докато KRAFTPROJECT е отворен. Това е ключ на вратата на KRAFTPROJECT;
+   самите програми в claude.ai са защитени и от входа в claude.ai. */
+const PINK='kraftproject-pin';
+async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kraftproject:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function askPin(a){return new Promise(res=>{
+  const box=$('#pin'),f=box.querySelector('form'),inp=f.querySelector('input'),err=f.querySelector('.err'),h=f.querySelector('h3'),p=f.querySelector('p'),ok=f.querySelector('.ok');
+  let saved=localStorage.getItem(PINK),first=null;
+  const mode=()=>{inp.value='';err.textContent='';
+    if(saved){h.textContent=a.name;p.textContent='Въведи кода за вход';ok.textContent='Влез'}
+    else if(first===null){h.textContent='Нов код за вход';p.textContent='За KRAFTOFFER и KRAFTBALANCE на това устройство. Поне 4 цифри.';ok.textContent='Напред'}
+    else{h.textContent='Повтори кода';p.textContent='Въведи същия код още веднъж.';ok.textContent='Запази'}
+    setTimeout(()=>inp.focus(),30)};
+  f.querySelector('img').src=a.icon;mode();box.classList.add('on');
+  const end=v=>{box.classList.remove('on');f.onsubmit=null;f.querySelector('.no').onclick=null;res(v)};
+  f.querySelector('.no').onclick=()=>end(false);
+  box.onkeydown=e=>{if(e.key==='Escape')end(false)};
+  f.onsubmit=async e=>{e.preventDefault();const v=inp.value.trim();
+    if(saved){if(await pinHash(v)===saved){sessionStorage.setItem(PINK,'1');end(true)}else{err.textContent='Грешен код';inp.value='';inp.focus()}return}
+    if(first===null){if(!/^\d{4,12}$/.test(v)){err.textContent='Само цифри, поне 4';return}first=v;mode();return}
+    if(v!==first){first=null;mode();err.textContent='Кодовете не съвпадат — започни отначало';return}
+    saved=await pinHash(v);localStorage.setItem(PINK,saved);sessionStorage.setItem(PINK,'1');end(true)};
+})}
+async function openExternal(a){
+  if(!sessionStorage.getItem(PINK)&&!(await askPin(a)))return;
+  goExternal(a);
+}
+function goExternal(a){ /* claude.ai не може да е в таб — отделен прозорец с име, така че второ натискане го вдига, а не отваря нов */
   const w=window.open(a.url,'kraft-'+a.id);
   if(w){try{w.focus()}catch(e){}toast(a.name+' е отворена в отделен прозорец (claude.ai).')}
   else toast('Браузърът спря новия прозорец — разреши изскачащите прозорци за този сайт.',6000);
@@ -121,7 +161,7 @@ function openExternal(a){ /* claude.ai не може да е в таб — от�
 function show(id){
   const ea=id&&appById(id);if(ea&&ea.external){openExternal(ea);return}
   cur=id;
-  if(id){open(id)}
+  if(id){openApp(id)}
   start.classList.toggle('on',!id);if(!id&&window.Home)Home.layout();
   for(const k in live)live[k].classList.toggle('on',k===id);
   mark();
