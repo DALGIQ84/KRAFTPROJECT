@@ -71,6 +71,7 @@ button{font-family:inherit}
 #lock{border:0;border-left:1px solid #2a2a2d;background:none;color:#a3a8ad;font-size:16px;padding:0 14px;cursor:pointer}#lock:hover{background:#1c1c1f}#pin .no{background:#eef1f3;color:#141416}
 @media (max-width:560px){#home .k{display:none}.tab{padding:0 9px 6px}.tab .nm{display:none}.tab.on .nm{display:inline}}
 </style>
+<link rel="stylesheet" href="meet.css">
 </head>
 <body>
 <div id="bar">
@@ -101,7 +102,9 @@ const APPS=[
   /* Тези две живеят в claude.ai (данните им са там) и claude.ai не може да се вгради в таб — отварят се в отделен прозорец.
      Около Коледа ще се преместят на QNAP NAS; тогава url става локален адрес и external се маха. */
   {id:'offer',  name:'KRAFTOFFER',  sfx:'OFFER',  icon:'icons/apps/kraftoffer.png',  sub:'4 · Оферти',          url:'https://claude.ai/artifact/ETY3Prgf4KyXs7GawHWFw7',desc:'Оферти — отваря се в claude.ai в отделен прозорец.',external:true},
-  {id:'balance',name:'KRAFTBALANCE',sfx:'BALANCE',icon:'icons/apps/kraftbalance.png',sub:'5 · Поръчки и баланс',url:'https://claude.ai/artifact/JTotpix4yDWsKdRGr8jzwW',desc:'Поръчки и баланс — отваря се в claude.ai в отделен прозорец.',external:true}
+  {id:'balance',name:'KRAFTBALANCE',sfx:'BALANCE',icon:'icons/apps/kraftbalance.png',sub:'5 · Поръчки и баланс',url:'https://claude.ai/artifact/JTotpix4yDWsKdRGr8jzwW',desc:'Поръчки и баланс — отваря се в claude.ai в отделен прозорец.',external:true},
+  /* СРЕЩИ е вградена тук (meet.js), не е отделна програма — само таб горе, без квадрат на началния екран. */
+  {id:'meet',name:'СРЕЩИ',icon:'icons/apps/sreshti.svg',desc:'Срещи и замервания с напомняне — записваш на ръка или с глас.',internal:true}
 ];
 const $=s=>document.querySelector(s), frames=$('#frames'), tabs=$('#tabs'), start=$('#start');
 const live={}; let cur=null;
@@ -110,10 +113,12 @@ function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');c
 const kn=a=>`<span class="k">KRAFT<i>${a.sfx}</i></span>`;
 APPS.forEach((a,i)=>{
   const b=document.createElement('button');b.className='tab';b.dataset.id=a.id;b.title=a.desc;
-  b.innerHTML=`<span class="dot"></span><img src="${a.icon}" alt=""><span class="nm">${kn(a)}</span>`+(a.external?'<span class="ext">↗</span>':'<span class="x" title="Затвори програмата">×</span>');
+  b.innerHTML=a.internal?`<img src="${a.icon}" alt=""><span class="nm k">${a.name}</span><span class="badge"></span>`
+    :`<span class="dot"></span><img src="${a.icon}" alt=""><span class="nm">${kn(a)}</span>`+(a.external?'<span class="ext">↗</span>':'<span class="x" title="Затвори програмата">×</span>');
   if(a.external)b.classList.add('out');
   b.onclick=e=>{if(e.target.classList.contains('x')){e.stopPropagation();closeApp(a.id)}else show(a.id)};
   tabs.appendChild(b);
+  if(a.internal)return;
   const c=document.createElement('button');c.className='card';c.dataset.id=a.id;c.title=a.desc;
   c.innerHTML=`<span class="st" title="Отворена"></span><span class="n">0${i+1}</span><img src="${a.icon}" alt=""><span>${kn(a)}</span><small>${a.sub.replace(/^\d · /,'')}</small>`+(a.external?'<span class="ext" title="Отваря се в отделен прозорец">↗</span>':'');
   c.onclick=()=>show(a.id);
@@ -166,13 +171,14 @@ function goExternal(a){ /* claude.ai не може да е в таб — отд�
 function show(id){
   const ea=id&&appById(id);if(ea&&ea.external){openExternal(ea);return}
   cur=id;
-  if(id){openApp(id)}
-  start.classList.toggle('on',!id);if(!id&&window.Home)Home.layout();
+  const inr=!!(id&&appById(id).internal);
+  if(id&&!inr){openApp(id)}
+  start.classList.toggle('on',!id);$('#meet')&&$('#meet').classList.toggle('on',id==='meet');if(id==='meet'&&window.Meet)Meet.render();if(!id&&window.Home)Home.layout();
   for(const k in live)live[k].classList.toggle('on',k===id);
   mark();
   const a=id&&appById(id);document.title=a?a.name+' · KRAFTPROJECT':'KRAFTPROJECT';
   try{history.replaceState(null,'',id?'?app='+id:location.pathname)}catch(e){}
-  if(id)setTimeout(()=>{try{live[id].contentWindow.focus()}catch(e){}},0);
+  if(id&&!inr)setTimeout(()=>{try{live[id].contentWindow.focus()}catch(e){}},0);
 }
 function closeApp(id){
   const f=live[id];if(!f)return;
@@ -219,7 +225,7 @@ async function openFile(h){
 if('launchQueue' in window)launchQueue.setConsumer(async lp=>{if(lp&&lp.files&&lp.files.length){for(const h of lp.files)await openFile(h)}});
 
 const q=new URLSearchParams(location.search).get('app');
-show(appById(q)&&!appById(q).external?q:null);
+const q0=appById(q)&&!appById(q).external?q:null;
 
 
 /* Начален екран: кухня в 3D (черни линии върху жълто), която при отваряне е сглобена и за ~3 сек се разглобява на детайли.
@@ -289,5 +295,7 @@ window.addEventListener('load',()=>{if(!window.THREE)return;
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="meet.js"></script>
+<script>show(q0);if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.kraft==='meet')show('meet')})</script>
 </body>
 </html>

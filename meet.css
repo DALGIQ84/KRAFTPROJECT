@@ -1,0 +1,55 @@
+/* СРЕЩИ — замервания и срещи с напомняне */
+#meet{position:absolute;inset:0;overflow:auto;display:none;background:#f4f5f6;-webkit-overflow-scrolling:touch}
+#meet.on{display:block}
+#meet .wrap{max-width:720px;margin:0 auto;padding:6px 0 110px}
+#meet .hd{padding:16px 16px 4px;display:flex;align-items:center;gap:10px}
+#meet .hd h2{margin:0;font-size:24px}#meet .hd .cnt{color:var(--mute);font-size:13px;margin-left:auto}
+#meet .warn{margin:8px 12px 0;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#4a3504;font-size:13px;display:flex;gap:10px;align-items:center}
+#meet .warn button{margin-left:auto;border:0;border-radius:9px;padding:8px 12px;background:#141416;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+#meet .day{padding:14px 16px 4px;font-weight:800;color:#b07d00;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#meet .ap{margin:6px 12px;background:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:5px solid var(--brand);cursor:pointer}
+#meet .ap:hover{box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#meet .ap.t-meet{border-left-color:#1e88e5}#meet .ap.t-mont{border-left-color:#43a047}#meet .ap.t-other{border-left-color:#8b8f94}
+#meet .ap.done{opacity:.45}
+#meet .ap .tm{font:800 18px Consolas,monospace;min-width:54px}
+#meet .ap .bd{flex:1;min-width:0}
+#meet .ap .ty{font-size:11px;font-weight:800;letter-spacing:.06em;color:#b07d00;text-transform:uppercase}
+#meet .ap.t-meet .ty{color:#1e88e5}#meet .ap.t-mont .ty{color:#2e7d32}#meet .ap.t-other .ty{color:#5b6670}
+#meet .ap .nm{font-weight:700;font-size:15px}#meet .ap .ad{color:#5b6670;font-size:12.5px;overflow-wrap:anywhere}
+#meet .ap .bell{font-size:12px;color:#5b6670;white-space:nowrap;text-align:right}
+#meet .ap .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#meet .ap .acts a,#meet .ap .acts button{font-size:12px;padding:4px 9px;border-radius:14px;border:1.5px solid #dde3e7;background:#fff;color:#1d1d1f;text-decoration:none;cursor:pointer}
+#meet .empty{margin:40px 20px;text-align:center;color:var(--mute);font-size:15px}
+#meet .past{display:block;margin:18px auto 0;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px}
+#meet .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:5}
+#meet .fab button{height:58px;border:0;border-radius:29px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer}
+#meet .fab .mic{width:58px;background:#141416;color:#fff;font-size:26px}
+#meet .fab .plus{padding:0 22px;background:var(--brand);color:#141416;font-size:16px}
+#meet .fab .mic.rec{background:#c62828;animation:mpulse 1s infinite}
+@keyframes mpulse{50%{box-shadow:0 0 0 10px rgba(198,40,40,.25)}}
+/* форма */
+#mform{position:fixed;inset:var(--bar) 0 0 0;z-index:15;display:none;background:#f4f5f6;overflow:auto}
+#mform.on{display:block}
+#mform form{max-width:560px;margin:0 auto;padding:8px 16px 40px}
+#mform .top{display:flex;align-items:center;gap:10px;padding:8px 0}
+#mform .top h3{margin:0;font-size:20px;flex:1}
+#mform .top button{border:0;background:none;font-size:15px;color:var(--mute);cursor:pointer;padding:8px}
+#mform .voice{background:#141416;color:#fff;border-radius:14px;padding:11px 13px;font-size:14px;margin:4px 0 6px;display:none}
+#mform .voice.on{display:block}
+#mform .voice .q{color:var(--brand);font-weight:800;font-size:11px;letter-spacing:.08em;margin-bottom:4px}
+#mform label.lb{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin:12px 0 4px;letter-spacing:.04em;text-transform:uppercase}
+#mform input,#mform textarea{width:100%;background:#fff;border:1.5px solid #dde3e7;border-radius:10px;padding:10px 11px;font:inherit;font-size:16px;color:var(--ink)}
+#mform input:focus,#mform textarea:focus{outline:none;border-color:var(--brand)}
+#mform textarea{min-height:64px;resize:vertical}
+#mform .two{display:flex;gap:8px}#mform .two>div{flex:1;min-width:0}
+#mform .ch{display:flex;gap:6px;flex-wrap:wrap}
+#mform .ch button{padding:8px 12px;border-radius:18px;background:#fff;border:1.5px solid #dde3e7;font-size:14px;cursor:pointer;color:var(--ink)}
+#mform .ch.one button.on{background:#141416;color:#fff;border-color:#141416}
+#mform .ch.many button.on{background:var(--brand);border-color:var(--brand);font-weight:700}
+#mform .btn{display:block;width:100%;margin:14px 0 0;border-radius:12px;padding:14px;text-align:center;font-weight:800;font-size:15px;cursor:pointer;border:0}
+#mform .btn.y{background:var(--brand);color:#141416}
+#mform .btn.o{background:#fff;border:1.5px solid #141416;color:#141416}
+#mform .btn.del{background:none;color:#c62828;font-weight:700;font-size:14px}
+#mform .hint{font-size:12px;color:var(--mute);margin-top:6px;text-align:center}
+.tab .badge{position:absolute;left:24px;top:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c62828;color:#fff;font-size:11px;font-weight:800;line-height:17px;text-align:center;display:none}
+.tab .badge.on{display:block}
