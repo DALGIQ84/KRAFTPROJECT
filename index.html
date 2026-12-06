@@ -67,7 +67,8 @@ button{font-family:inherit}
 #pin input:focus{outline:none;border-color:var(--brand)}
 #pin .err{min-height:18px;margin:8px 0 4px;color:#c62828;font-size:13px}
 #pin .row{display:flex;gap:8px}#pin button{flex:1;padding:11px;border-radius:11px;border:0;font-weight:700;font-size:14px;cursor:pointer}
-#pin .ok{background:#141416;color:#fff}#pin .no{background:#eef1f3;color:#141416}
+#pin .ok{background:#141416;color:#fff}#pin .chg{flex:none;margin-top:10px;padding:4px 8px;background:none;color:var(--mute);font-weight:600;font-size:12px;text-decoration:underline}
+#lock{border:0;border-left:1px solid #2a2a2d;background:none;color:#a3a8ad;font-size:16px;padding:0 14px;cursor:pointer}#lock:hover{background:#1c1c1f}#pin .no{background:#eef1f3;color:#141416}
 @media (max-width:560px){#home .k{display:none}.tab{padding:0 9px 6px}.tab .nm{display:none}.tab.on .nm{display:inline}}
 </style>
 </head>
@@ -75,6 +76,7 @@ button{font-family:inherit}
 <div id="bar">
   <button id="home" title="Начало — избор на програма"><img src="icons/kraftproject.svg" alt=""><span class="k">KRAFT<i>PROJECT</i></span></button>
   <nav id="tabs"></nav>
+  <button id="lock" title="Смени кода за KRAFTOFFER и KRAFTBALANCE">🔒</button>
 </div>
 <div id="frames">
   <section id="start">
@@ -87,7 +89,8 @@ button{font-family:inherit}
 <div id="toast"></div>
 <div id="pin"><form autocomplete="off"><img alt=""><h3></h3><p></p>
   <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off"><div class="err"></div>
-  <div class="row"><button type="button" class="no">Отказ</button><button type="submit" class="ok">Влез</button></div></form></div>
+  <div class="row"><button type="button" class="no">Отказ</button><button type="submit" class="ok">Влез</button></div>
+  <button type="button" class="chg">Смени кода</button></form></div>
 <script>
 /* KRAFTPROJECT — обща обвивка за трите програми. Всяка програма си живее в своето хранилище и се отваря в таб (iframe)
    от същия адрес dalgiq84.github.io, така че данните и офлайн работата ѝ остават същите. */
@@ -131,24 +134,26 @@ function openApp(id){ /* зарежда програмата веднъж; по�
    самите програми в claude.ai са защитени и от входа в claude.ai. */
 const PINK='kraftproject-pin';
 async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kraftproject:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function askPin(a){return new Promise(res=>{
-  const box=$('#pin'),f=box.querySelector('form'),inp=f.querySelector('input'),err=f.querySelector('.err'),h=f.querySelector('h3'),p=f.querySelector('p'),ok=f.querySelector('.ok');
-  let saved=localStorage.getItem(PINK),first=null;
-  const mode=()=>{inp.value='';err.textContent='';
-    if(saved){h.textContent=a.name;p.textContent='Въведи кода за вход';ok.textContent='Влез'}
-    else if(first===null){h.textContent='Нов код за вход';p.textContent='За KRAFTOFFER и KRAFTBALANCE на това устройство. Поне 4 цифри.';ok.textContent='Напред'}
-    else{h.textContent='Повтори кода';p.textContent='Въведи същия код още веднъж.';ok.textContent='Запази'}
-    setTimeout(()=>inp.focus(),30)};
+function askPin(a,change){return new Promise(res=>{ /* change=true: смяна на кода — стар код, после новия два пъти */
+  const box=$('#pin'),f=box.querySelector('form'),inp=f.querySelector('input'),err=f.querySelector('.err'),h=f.querySelector('h3'),p=f.querySelector('p'),ok=f.querySelector('.ok'),ch=f.querySelector('.chg');
+  let saved=localStorage.getItem(PINK),first=null,st=saved?(change?'old':'enter'):'new1';
+  const T={enter:[a.name,'Въведи кода за вход','Влез'],old:['Смяна на кода','Въведи сегашния код','Напред'],
+    new1:[saved?'Нов код':'Нов код за вход','За KRAFTOFFER и KRAFTBALANCE на това устройство. Само цифри, поне 4.','Напред'],new2:['Повтори новия код','Въведи същия код още веднъж.','Запази']};
+  const mode=(e)=>{inp.value='';err.textContent=e||'';[h.textContent,p.textContent,ok.textContent]=T[st];ch.hidden=st!=='enter';setTimeout(()=>inp.focus(),30)};
   f.querySelector('img').src=a.icon;mode();box.classList.add('on');
-  const end=v=>{box.classList.remove('on');f.onsubmit=null;f.querySelector('.no').onclick=null;res(v)};
+  const end=v=>{box.classList.remove('on');f.onsubmit=null;res(v)};
   f.querySelector('.no').onclick=()=>end(false);
+  ch.onclick=()=>{change=true;st='old';mode()};
   box.onkeydown=e=>{if(e.key==='Escape')end(false)};
   f.onsubmit=async e=>{e.preventDefault();const v=inp.value.trim();
-    if(saved){if(await pinHash(v)===saved){sessionStorage.setItem(PINK,'1');end(true)}else{err.textContent='Грешен код';inp.value='';inp.focus()}return}
-    if(first===null){if(!/^\d{4,12}$/.test(v)){err.textContent='Само цифри, поне 4';return}first=v;mode();return}
-    if(v!==first){first=null;mode();err.textContent='Кодовете не съвпадат — започни отначало';return}
-    saved=await pinHash(v);localStorage.setItem(PINK,saved);sessionStorage.setItem(PINK,'1');end(true)};
+    if(st==='enter'||st==='old'){if(await pinHash(v)!==saved){mode('Грешен код');return}
+      if(st==='enter'){sessionStorage.setItem(PINK,'1');end(true)}else{st='new1';mode()}return}
+    if(st==='new1'){if(!/^\d{4,12}$/.test(v)){mode('Само цифри, поне 4');return}first=v;st='new2';mode();return}
+    if(v!==first){st='new1';mode('Кодовете не съвпадат — започни отначало');return}
+    localStorage.setItem(PINK,await pinHash(v));sessionStorage.setItem(PINK,'1');
+    if(change){toast('Кодът е сменен.');end(false)}else end(true)};
 })}
+$('#lock').onclick=()=>askPin({name:'',icon:'icons/kraftproject.svg'},true);
 async function openExternal(a){
   if(!sessionStorage.getItem(PINK)&&!(await askPin(a)))return;
   goExternal(a);
