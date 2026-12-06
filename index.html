@@ -43,17 +43,19 @@ button{font-family:inherit}
 #head h1{margin:0;font-size:42px;line-height:1}#head h1 i{color:#fff}
 #head p{margin:8px 0 0;color:#4a3504;font-weight:600}
 .dim{position:absolute;z-index:1;font:800 14px Consolas,monospace;color:#141416;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
-.card{position:absolute;z-index:2;width:170px;height:170px;border-radius:22px;border:0;background:#fff;box-shadow:0 14px 34px rgba(80,50,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:#141416;font-size:13px;transition:transform .15s,box-shadow .15s}
-.card img{width:72px;height:72px;border-radius:18px}
-.card .k{font-size:17px}.card .k i{color:#d99a00}
+.card{position:absolute;z-index:2;width:var(--cw,170px);height:var(--cw,170px);border-radius:22px;border:0;background:#fff;box-shadow:0 14px 34px rgba(80,50,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:#141416;font-size:13px;transition:transform .15s,box-shadow .15s}
+.card img{width:calc(var(--cw,170px)*.42);height:calc(var(--cw,170px)*.42);border-radius:18px}
+.card .ext{position:absolute;left:12px;top:6px;font-size:15px;font-weight:800;color:#b07d00}
+.tab .ext{margin-left:2px;color:#8b8f94;font-size:13px}.tab.out:hover .ext{color:var(--brand)}
+.card .k{font-size:min(17px,calc(var(--cw,170px)*.092))}.card .k i{color:#d99a00}
 .card small{color:#5b6670;margin-top:-6px}
 .card .n{position:absolute;right:14px;top:9px;font-size:13px;font-weight:800;color:#b07d00}
 .card .st{position:absolute;left:12px;top:11px;width:9px;height:9px;border-radius:50%;background:#43a047;display:none}
 .card.live .st{display:block}
 .card:hover,.card:focus-visible{outline:none;transform:translateY(-4px);box-shadow:0 0 0 2px #141416,0 18px 44px rgba(80,50,0,.45)}
 #foot{position:absolute;right:16px;bottom:12px;z-index:2;color:#4a3504;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(247,197,68,.85)}
-@media (max-width:480px){.card{width:112px!important;height:112px!important;gap:6px}.card img{width:44px!important;height:44px!important;border-radius:12px}.card .k{font-size:12px}.card small{font-size:11px}.card .n{font-size:11px;right:9px;top:6px}}
-@media (max-width:760px){#head{left:20px;top:20px}#head h1{font-size:30px}.card{width:140px;height:140px}.card img{width:56px;height:56px}#foot{display:none}}
+.card.sm{gap:6px}.card.sm img{border-radius:12px}.card.sm small{font-size:11px;text-align:center;line-height:1.15}.card.sm .n{font-size:11px;right:9px;top:6px}
+@media (max-width:760px){#head{left:20px;top:20px}#head h1{font-size:30px}#foot{display:none}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,92vw);padding:12px 16px;border-radius:10px;background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;display:none}
 #toast.on{display:block}
 @media (max-width:560px){#home .k{display:none}.tab{padding:0 9px 6px}.tab .nm{display:none}.tab.on .nm{display:inline}}
@@ -79,7 +81,11 @@ button{font-family:inherit}
 const APPS=[
   {id:'space',name:'KRAFTSPACE',sfx:'SPACE',icon:'icons/apps/kraftspace.png',sub:'1 · Размери',url:'../kraftspace/',desc:'Взимане на размери на обекти с Bosch GLM по Bluetooth — стаи, стени, отвори.',ext:['.kspace']},
   {id:'plan', name:'KRAFTPLAN', sfx:'PLAN',icon:'icons/apps/kraftplan.png',sub:'2 · Мебели',  url:'../mebelen-konstruktor/',desc:'Параметрични мебели по мярка — 3D, план, детайли, фрезовки.',ext:['.kraft']},
-  {id:'cut',  name:'KRAFTCUT',  sfx:'CUT',icon:'icons/apps/kraftcut.png',sub:'3 · Разкрой', url:'../kraftcut/',desc:'Разкрой на плоскости — подреждане по листове, ред на рязане, остатъци.',ext:['.kcut']}
+  {id:'cut',  name:'KRAFTCUT',  sfx:'CUT',icon:'icons/apps/kraftcut.png',sub:'3 · Разкрой', url:'../kraftcut/',desc:'Разкрой на плоскости — подреждане по листове, ред на рязане, остатъци.',ext:['.kcut']},
+  /* Тези две живеят в claude.ai (данните им са там) и claude.ai не може да се вгради в таб — отварят се в отделен прозорец.
+     Около Коледа ще се преместят на QNAP NAS; тогава url става локален адрес и external се маха. */
+  {id:'offer',  name:'KRAFTOFFER',  sfx:'OFFER',  icon:'icons/apps/kraftoffer.png',  sub:'4 · Оферти',          url:'https://claude.ai/artifact/ETY3Prgf4KyXs7GawHWFw7',desc:'Оферти — отваря се в claude.ai в отделен прозорец.',external:true},
+  {id:'balance',name:'KRAFTBALANCE',sfx:'BALANCE',icon:'icons/apps/kraftbalance.png',sub:'5 · Поръчки и баланс',url:'https://claude.ai/artifact/JTotpix4yDWsKdRGr8jzwW',desc:'Поръчки и баланс — отваря се в claude.ai в отделен прозорец.',external:true}
 ];
 const $=s=>document.querySelector(s), frames=$('#frames'), tabs=$('#tabs'), start=$('#start');
 const live={}; let cur=null;
@@ -88,11 +94,12 @@ function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');c
 const kn=a=>`<span class="k">KRAFT<i>${a.sfx}</i></span>`;
 APPS.forEach((a,i)=>{
   const b=document.createElement('button');b.className='tab';b.dataset.id=a.id;b.title=a.desc;
-  b.innerHTML=`<span class="dot"></span><img src="${a.icon}" alt=""><span class="nm">${kn(a)}</span><span class="x" title="Затвори програмата">×</span>`;
+  b.innerHTML=`<span class="dot"></span><img src="${a.icon}" alt=""><span class="nm">${kn(a)}</span>`+(a.external?'<span class="ext">↗</span>':'<span class="x" title="Затвори програмата">×</span>');
+  if(a.external)b.classList.add('out');
   b.onclick=e=>{if(e.target.classList.contains('x')){e.stopPropagation();closeApp(a.id)}else show(a.id)};
   tabs.appendChild(b);
   const c=document.createElement('button');c.className='card';c.dataset.id=a.id;c.title=a.desc;
-  c.innerHTML=`<span class="st" title="Отворена"></span><span class="n">0${i+1}</span><img src="${a.icon}" alt=""><span>${kn(a)}</span><small>${a.sub.replace(/^\d · /,'')}</small>`;
+  c.innerHTML=`<span class="st" title="Отворена"></span><span class="n">0${i+1}</span><img src="${a.icon}" alt=""><span>${kn(a)}</span><small>${a.sub.replace(/^\d · /,'')}</small>`+(a.external?'<span class="ext" title="Отваря се в отделен прозорец">↗</span>':'');
   c.onclick=()=>show(a.id);
   $('#cards').appendChild(c);
 });
@@ -106,7 +113,13 @@ function open(id){ /* зарежда програмата веднъж; посл
   f.ready=new Promise(r=>f.addEventListener('load',()=>{watchTitle(id);r(f)},{once:false}));
   frames.appendChild(f);live[id]=f;mark();return f;
 }
+function openExternal(a){ /* claude.ai не може да е в таб — отделен прозорец с име, така че второ натискане го вдига, а не отваря нов */
+  const w=window.open(a.url,'kraft-'+a.id);
+  if(w){try{w.focus()}catch(e){}toast(a.name+' е отворена в отделен прозорец (claude.ai).')}
+  else toast('Браузърът спря новия прозорец — разреши изскачащите прозорци за този сайт.',6000);
+}
 function show(id){
+  const ea=id&&appById(id);if(ea&&ea.external){openExternal(ea);return}
   cur=id;
   if(id){open(id)}
   start.classList.toggle('on',!id);if(!id&&window.Home)Home.layout();
@@ -161,7 +174,7 @@ async function openFile(h){
 if('launchQueue' in window)launchQueue.setConsumer(async lp=>{if(lp&&lp.files&&lp.files.length){for(const h of lp.files)await openFile(h)}});
 
 const q=new URLSearchParams(location.search).get('app');
-show(appById(q)?q:null);
+show(appById(q)&&!appById(q).external?q:null);
 
 
 /* Начален екран: кухня в 3D (черни линии върху жълто), която при отваряне е сглобена и за ~3 сек се разглобява на детайли.
@@ -201,10 +214,16 @@ window.addEventListener('load',()=>{if(!window.THREE)return;
     C.aspect=W/H;const zm=narrow?.7:1;C.position.set(3200,2300,5200).multiplyScalar(1/zm);C.lookAt(0,0,0);C.updateProjectionMatrix();
     P.position.set(narrow?0:Math.min(1100,W*.8),narrow?-200:0,0);
     // карти по дъгата + скала
-    const cards=[...document.querySelectorAll('#cards .card')],cw=cards[0].offsetWidth,cy=H/2+60,R2=narrow?300:Math.max(260,Math.min(420,(cy-cw/2-130)/Math.sin(37*Math.PI/180))),c0=220-R2;
-    const ang=[-37,0,37].map(a=>a*Math.PI/180);
-    if(narrow){cards.forEach((c,i)=>{c.style.left=(W/2-cw*1.5-12+i*(cw+12))+'px';c.style.top=(H-cw-30)+'px'});arc.innerHTML='';}
-    else{cards.forEach((c,i)=>{c.style.left=(c0+R2*Math.cos(ang[i])-cw/2)+'px';c.style.top=(cy+R2*Math.sin(ang[i])-cw/2)+'px'});
+    const cards=[...document.querySelectorAll('#cards .card')],N=cards.length,box=$('#cards'),hd=$('#head'),y0=hd.offsetTop+hd.offsetHeight+14,y1=H-14,cy=(y0+y1)/2,half=(y1-y0)/2;
+    let cw,R2,c0,ang;
+    if(narrow){const per=W>=5*130+60?N:Math.ceil(N/2);cw=Math.min(140,Math.floor((W-24-(per-1)*10)/per));box.style.setProperty('--cw',cw+'px');
+      const rows=Math.ceil(N/per);cards.forEach((c,i)=>{const row=Math.floor(i/per),inRow=Math.min(per,N-row*per),col=i-row*per;
+        c.classList.toggle('sm',cw<130);c.style.left=(W/2-(inRow*cw+(inRow-1)*10)/2+col*(cw+10))+'px';c.style.top=(H-(rows-row)*(cw+10)-20)+'px'});arc.innerHTML='';}
+    else{const A=N>3?52:37,st=2*A/(N-1);ang=cards.map((_,i)=>(-A+i*st)*Math.PI/180);
+      /* дъгата е колкото позволява височината; картите стават по-малки, ако не се събират по нея */
+      cw=170;for(let k=0;k<8;k++){R2=Math.max(220,Math.min(460,(half-cw/2)/Math.sin(A*Math.PI/180)));cw=Math.max(104,Math.min(170,Math.floor(2*R2*Math.sin(st*Math.PI/360))-34))}
+      c0=Math.max(220-R2,cw/2+24-R2*Math.cos(A*Math.PI/180));box.style.setProperty('--cw',cw+'px');
+      cards.forEach((c,i)=>{c.classList.toggle('sm',cw<140);c.style.left=(c0+R2*Math.cos(ang[i])-cw/2)+'px';c.style.top=(cy+R2*Math.sin(ang[i])-cw/2)+'px'});
       let t='';for(let a=-55;a<=55;a+=2.5){const r_=a*Math.PI/180,big=Math.abs(a%10)<.1,r1=R2+8,r3=R2+(big?34:18);
         t+=`<line x1="${c0+r1*Math.cos(r_)}" y1="${cy+r1*Math.sin(r_)}" x2="${c0+r3*Math.cos(r_)}" y2="${cy+r3*Math.sin(r_)}" stroke="#141416" stroke-opacity="${big?.8:.4}" stroke-width="${big?3.2:1.6}"/>`;
         if(big&&a%20===0)t+=`<text x="${c0+(R2+60)*Math.cos(r_)}" y="${cy+(R2+60)*Math.sin(r_)+4}" fill="#141416" fill-opacity=".75" font-family="Consolas,monospace" font-size="12" font-weight="700" text-anchor="middle">${(a+60)*10}</text>`}
