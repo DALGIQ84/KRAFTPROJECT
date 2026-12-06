@@ -130,7 +130,7 @@ function openApp(id){ /* зарежда програмата веднъж; по�
   frames.appendChild(f);live[id]=f;mark();return f;
 }
 /* Код за KRAFTOFFER и KRAFTBALANCE. Кодът се задава при първото отваряне на всяко устройство и се пази само като хеш
-   (никога като текст) в това устройство. Пита се веднъж, докато KRAFTPROJECT е отворен. Това е ключ на вратата на KRAFTPROJECT;
+   (никога като текст) в това устройство. Пита се при всяко отваряне. Това е ключ на вратата на KRAFTPROJECT;
    самите програми в claude.ai са защитени и от входа в claude.ai. */
 const PINK='kraftproject-pin';
 async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kraftproject:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -147,15 +147,15 @@ function askPin(a,change){return new Promise(res=>{ /* change=true: смяна �
   box.onkeydown=e=>{if(e.key==='Escape')end(false)};
   f.onsubmit=async e=>{e.preventDefault();const v=inp.value.trim();
     if(st==='enter'||st==='old'){if(await pinHash(v)!==saved){mode('Грешен код');return}
-      if(st==='enter'){sessionStorage.setItem(PINK,'1');end(true)}else{st='new1';mode()}return}
+      if(st==='enter'){end(true)}else{st='new1';mode()}return}
     if(st==='new1'){if(!/^\d{4,12}$/.test(v)){mode('Само цифри, поне 4');return}first=v;st='new2';mode();return}
     if(v!==first){st='new1';mode('Кодовете не съвпадат — започни отначало');return}
-    localStorage.setItem(PINK,await pinHash(v));sessionStorage.setItem(PINK,'1');
+    localStorage.setItem(PINK,await pinHash(v));
     if(change){toast('Кодът е сменен.');end(false)}else end(true)};
 })}
 $('#lock').onclick=()=>askPin({name:'',icon:'icons/kraftproject.svg'},true);
 async function openExternal(a){
-  if(!sessionStorage.getItem(PINK)&&!(await askPin(a)))return;
+  if(!(await askPin(a)))return; /* кодът се пита при всяко отваряне */
   goExternal(a);
 }
 function goExternal(a){ /* claude.ai не може да е в таб — отделен прозорец с име, така че второ натискане го вдига, а не отваря нов */
