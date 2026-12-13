@@ -99,10 +99,11 @@ const APPS=[
   {id:'space',name:'KRAFTSPACE',sfx:'SPACE',icon:'icons/apps/kraftspace.png',sub:'1 · Размери',url:'../kraftspace/',desc:'Взимане на размери на обекти с Bosch GLM по Bluetooth — стаи, стени, отвори.',ext:['.kspace']},
   {id:'plan', name:'KRAFTPLAN', sfx:'PLAN',icon:'icons/apps/kraftplan.png',sub:'2 · Мебели',  url:'../mebelen-konstruktor/',desc:'Параметрични мебели по мярка — 3D, план, детайли, фрезовки.',ext:['.kraft']},
   {id:'cut',  name:'KRAFTCUT',  sfx:'CUT',icon:'icons/apps/kraftcut.png',sub:'3 · Разкрой', url:'../kraftcut/',desc:'Разкрой на плоскости — подреждане по листове, ред на рязане, остатъци.',ext:['.kcut']},
+  {id:'cnc',  name:'KRAFTCNC',  sfx:'CNC',icon:'icons/apps/kraftcnc.png',sub:'4 · CNC',     url:'../kraftcnc/',desc:'Фронтове с фрезовки (DXF за Aspire) и изпращане на G-кодове към машината.',ext:['.kcnc']},
   /* Тези две живеят в claude.ai (данните им са там) и claude.ai не може да се вгради в таб — отварят се в отделен прозорец.
      Около Коледа ще се преместят на QNAP NAS; тогава url става локален адрес и external се маха. */
-  {id:'offer',  name:'KRAFTOFFER',  sfx:'OFFER',  icon:'icons/apps/kraftoffer.png',  sub:'4 · Оферти',          url:'https://claude.ai/artifact/ETY3Prgf4KyXs7GawHWFw7',desc:'Оферти — отваря се в claude.ai в отделен прозорец.',external:true},
-  {id:'balance',name:'KRAFTBALANCE',sfx:'BALANCE',icon:'icons/apps/kraftbalance.png',sub:'5 · Поръчки и баланс',url:'https://claude.ai/artifact/JTotpix4yDWsKdRGr8jzwW',desc:'Поръчки и баланс — отваря се в claude.ai в отделен прозорец.',external:true},
+  {id:'offer',  name:'KRAFTOFFER',  sfx:'OFFER',  icon:'icons/apps/kraftoffer.png',  sub:'5 · Оферти',          url:'https://claude.ai/artifact/ETY3Prgf4KyXs7GawHWFw7',desc:'Оферти — отваря се в claude.ai в отделен прозорец.',external:true},
+  {id:'balance',name:'KRAFTBALANCE',sfx:'BALANCE',icon:'icons/apps/kraftbalance.png',sub:'6 · Поръчки и баланс',url:'https://claude.ai/artifact/JTotpix4yDWsKdRGr8jzwW',desc:'Поръчки и баланс — отваря се в claude.ai в отделен прозорец.',external:true},
   /* СРЕЩИ е вградена тук (meet.js), не е отделна програма — само таб горе, без квадрат на началния екран. */
   {id:'meet',name:'СРЕЩИ',icon:'icons/apps/sreshti.svg',desc:'Срещи и замервания с напомняне — записваш на ръка или с глас.',internal:true}
 ];
@@ -202,11 +203,11 @@ function watchTitle(id){ /* заглавието на прозореца сле�
 }
 $('#home').onclick=()=>show(null);
 
-/* Двоен клик върху файл (.kraft, .kspace, .kcut), когато KRAFTPROJECT е инсталиран — отваря се в правилния таб.
+/* Двоен клик върху файл (.kraft, .kspace, .kcut, .kcnc), когато KRAFTPROJECT е инсталиран — отваря се в правилния таб.
    Програмата приема файла чрез window.kraftOpen(handle, ext), ако го има; иначе — резервни пътища по-долу. */
 async function openFile(h){
-  const n=(h.name||'').toLowerCase(),ext=(n.match(/\.(kraft|kspace|kcut)(\.txt|\.json)?$/)||[])[1];
-  const id=ext==='kcut'?'cut':(ext==='kraft'||ext==='kspace')?'plan':null;
+  const n=(h.name||'').toLowerCase(),ext=(n.match(/\.(kraft|kspace|kcut|kcnc)(\.txt|\.json)?$/)||[])[1];
+  const id=ext==='kcut'?'cut':ext==='kcnc'?'cnc':(ext==='kraft'||ext==='kspace')?'plan':null;
   if(!id){toast('Непознат файл: '+h.name);return}
   show(id);const f=live[id];await f.ready;
   const w=f.contentWindow;
