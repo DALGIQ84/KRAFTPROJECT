@@ -215,7 +215,7 @@ async function openFile(h){
   try{
     if(typeof w.kraftOpen==='function'){await w.kraftOpen(h,'.'+ext);return}
     if(id==='plan'){ /* резервно за KRAFTPLAN — глобалните функции за отваряне и внос */
-      const t=await (await h.getFile()).text();
+      const t=await (typeof h.getFile==='function'?await h.getFile():h).text();
       if(ext==='kspace'&&typeof w.importKspace==='function'){w.importKspace(t);return}
       if(ext==='kraft'&&typeof w.loadProject==='function'){w.loadProject(t);const o=w.document.getElementById('ovStart');if(o)o.hidden=true;
         toast('Отворен „'+h.name+'“. За запис в същия файл използвай „Запиши като…“ веднъж.',6000);return}
@@ -224,6 +224,12 @@ async function openFile(h){
   toast(appById(id).name+' е отворена. Отвори „'+h.name+'“ от менюто на програмата (Файл → Отвори).',7000);
 }
 if('launchQueue' in window)launchQueue.setConsumer(async lp=>{if(lp&&lp.files&&lp.files.length){for(const h of lp.files)await openFile(h)}});
+/* Плъзгане на файл (.kraft, .kspace, .kcut, .kcnc) върху KRAFTPROJECT — началния екран или лентата с табовете: отваря се в правилната програма. */
+window.addEventListener('dragover',e=>{const t=e.dataTransfer&&e.dataTransfer.types;if(t&&Array.prototype.includes.call(t,'Files')){e.preventDefault();try{e.dataTransfer.dropEffect='copy'}catch(x){}}});
+window.addEventListener('drop',async e=>{const dt=e.dataTransfer;if(!dt||!dt.files||!dt.files.length)return;e.preventDefault();
+  const items=Array.from(dt.items||[]),files=Array.from(dt.files),hs=[];
+  for(let i=0;i<files.length;i++){let h=null;try{const it=items[i];if(it&&typeof it.getAsFileSystemHandle==='function'){h=await it.getAsFileSystemHandle();if(h&&h.kind!=='file')h=null}}catch(x){h=null}hs.push(h||files[i])}
+  for(const h of hs)await openFile(h)});
 
 const q=new URLSearchParams(location.search).get('app');
 const q0=appById(q)&&!appById(q).external?q:null;
