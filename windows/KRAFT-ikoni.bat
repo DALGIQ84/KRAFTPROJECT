@@ -1,5 +1,5 @@
 @echo off
-rem KRAFTPROJECT: slaga ikonite na failovete .kraft .kspace .kcut .kcnc v Windows.
+rem KRAFTPROJECT: slaga ikonite na failovete .kraft .kspace .kraftspace .kcut .kcnc v Windows.
 rem Chrome registrira failovete na instaliranata programa, no v Windows ne im slaga ikona.
 rem Tozi fail tegli ikonite ot dalgiq84.github.io i gi zakacha kam tipovete, koito Chrome e registriral.
 rem Pusni go pak, ako ikonite izcheznat sled preinstalirane na KRAFTPROJECT.
@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:LOCALAPPDATA 'KRAFTPROJECT\icons'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $base = 'https://dalgiq84.github.io/KRAFTPROJECT/windows/'
-$map = @{ 'kraft' = 'kraftplan'; 'kspace' = 'kraftspace'; 'kcut' = 'kraftcut'; 'kcnc' = 'kraftcnc' }
+$map = @{ 'kraft' = 'kraftplan'; 'kspace' = 'kraftspace'; 'kraftspace' = 'kraftspace'; 'kcut' = 'kraftcut'; 'kcnc' = 'kraftcnc' }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $done = 0
 foreach ($ext in $map.Keys) {

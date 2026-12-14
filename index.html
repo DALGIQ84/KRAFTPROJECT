@@ -206,13 +206,14 @@ $('#home').onclick=()=>show(null);
 /* Двоен клик върху файл (.kraft, .kspace, .kcut, .kcnc), когато KRAFTPROJECT е инсталиран — отваря се в правилния таб.
    Програмата приема файла чрез window.kraftOpen(handle, ext), ако го има; иначе — резервни пътища по-долу. */
 async function openFile(h){
-  const n=(h.name||'').toLowerCase(),ext=(n.match(/\.(kraft|kspace|kcut|kcnc)(\.txt|\.json)?$/)||[])[1];
-  const id=ext==='kcut'?'cut':ext==='kcnc'?'cnc':(ext==='kraft'||ext==='kspace')?'plan':null;
+  const n=(h.name||'').toLowerCase(),ext=(n.match(/\.(kraftspace|kraft|kspace|kcut|kcnc)(\.txt|\.json)?$/)||[])[1];
+  const id=ext==='kcut'?'cut':ext==='kcnc'?'cnc':(ext==='kraft'||ext==='kspace')?'plan':ext==='kraftspace'?'space':null;
   if(!id){toast('Непознат файл: '+h.name);return}
   window.kraftFileOpened=true;show(id);const f=live[id];await f.ready;
   const w=f.contentWindow;
-  for(let i=0;i<40&&!w.kraftOpen&&!(id==='plan'&&w.loadProject);i++)await new Promise(r=>setTimeout(r,100));
+  for(let i=0;i<40&&ext!=='kraftspace'&&!w.kraftOpen&&!(id==='plan'&&w.loadProject);i++)await new Promise(r=>setTimeout(r,100));
   try{
+    if(ext==='kraftspace'){w.postMessage({type:'kraftspace-open',handle:typeof h.getFile==='function'?h:null,file:typeof h.getFile==='function'?null:h},location.origin);show(id);return}
     if(typeof w.kraftOpen==='function'){await w.kraftOpen(h,'.'+ext);show(id);return}
     if(id==='plan'){ /* резервно за KRAFTPLAN — глобалните функции за отваряне и внос */
       const t=await (typeof h.getFile==='function'?await h.getFile():h).text();
