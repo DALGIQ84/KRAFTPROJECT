@@ -16,5 +16,5 @@
 За да отваря файл от двоен клик в KRAFTPROJECT, програмата задава:
 
 ```js
-window.kraftOpen = async (fileHandle, ext) => { /* същото като в launchQueue.setConsumer */ };
+window.kraftOpen = async (fileHandle, ext) => { /* същото като в launchQueue.setConsumer; връща false, ако файлът не е отворен */ };
 ```

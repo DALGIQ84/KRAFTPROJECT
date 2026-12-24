@@ -69,7 +69,9 @@ button{font-family:inherit}
 #pin .row{display:flex;gap:8px}#pin button{flex:1;padding:11px;border-radius:11px;border:0;font-weight:700;font-size:14px;cursor:pointer}
 #pin .ok{background:#141416;color:#fff}#pin .chg{flex:none;margin-top:10px;padding:4px 8px;background:none;color:var(--mute);font-weight:600;font-size:12px;text-decoration:underline}
 #lock{border:0;border-left:1px solid #2a2a2d;background:none;color:#a3a8ad;font-size:16px;padding:0 14px;cursor:pointer}#lock:hover{background:#1c1c1f}#pin .no{background:#eef1f3;color:#141416}
-@media (max-width:560px){#home .k{display:none}.tab{padding:0 9px 6px}.tab .nm{display:none}.tab.on .nm{display:inline}}
+@media (max-width:560px){#home .k{display:none}#home{padding:0 8px}#lock{padding:0 8px}#tabs{padding-left:0}
+  .tab{flex:1 0 34px;justify-content:center;gap:2px;margin:6px 0 0;padding:0 2px 6px}.tab .nm,.tab .ext{display:none}.tab.live .x{display:none}.tab.live.on .x{display:inline-block;margin-left:0}
+  #frames:has(#meet.on)~#toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
 </style>
 <link rel="stylesheet" href="meet.css">
 </head>
@@ -211,16 +213,14 @@ async function openFile(h){
   if(!id){toast('Непознат файл: '+h.name);return}
   window.kraftFileOpened=true;show(id);const f=live[id];await f.ready;
   const w=f.contentWindow;
-  for(let i=0;i<40&&ext!=='kraftspace'&&!w.kraftOpen&&!(id==='plan'&&w.loadProject);i++)await new Promise(r=>setTimeout(r,100));
+  for(let i=0;i<40&&ext!=='kraftspace'&&!w.kraftOpen&&!(ext==='kspace'&&w.importKspace);i++)await new Promise(r=>setTimeout(r,100));
   try{
     if(ext==='kraftspace'){w.postMessage({type:'kraftspace-open',handle:typeof h.getFile==='function'?h:null,file:typeof h.getFile==='function'?null:h},location.origin);show(id);return}
     if(typeof w.kraftOpen==='function'){await w.kraftOpen(h,'.'+ext);show(id);return}
-    if(id==='plan'){ /* резервно за KRAFTPLAN — глобалните функции за отваряне и внос */
+    if(ext==='kspace'&&typeof w.importKspace==='function'){ /* резервно за KRAFTPLAN без kraftOpen: вносът само добавя стаи */
       const t=await (typeof h.getFile==='function'?await h.getFile():h).text();
-      if(ext==='kspace'&&typeof w.importKspace==='function'){w.importKspace(t);show(id);return}
-      if(ext==='kraft'&&typeof w.loadProject==='function'){w.loadProject(t);show(id);const o=w.document.getElementById('ovStart');if(o)o.hidden=true;
-        toast('Отворен „'+h.name+'“. За запис в същия файл използвай „Запиши като…“ веднъж.',6000);return}
-    }
+      w.importKspace(t);show(id);const o=w.document.getElementById('ovStart');if(o)o.hidden=true;return}
+    /* .kraft без kraftOpen НЕ се зарежда: KRAFTPLAN би продължил да помни предишния файл и 💾 би записал върху него. */
   }catch(e){toast('Файлът не може да се отвори: '+h.name);return}
   toast(appById(id).name+' е отворена. Отвори „'+h.name+'“ от менюто на програмата (Файл → Отвори).',7000);
 }
