@@ -21,6 +21,7 @@
 #meet .ap .acts a,#meet .ap .acts button{font-size:12px;padding:4px 9px;border-radius:14px;border:1.5px solid #dde3e7;background:#fff;color:#1d1d1f;text-decoration:none;cursor:pointer}
 #meet .empty{margin:40px 20px;text-align:center;color:var(--mute);font-size:15px}
 #meet .past{display:block;margin:18px auto 0;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px}
+#meet .bk{display:flex;justify-content:center;gap:8px;margin:22px 12px 0}#meet .bk button{border:1.5px solid #dde3e7;border-radius:14px;background:#fff;color:var(--ink);padding:7px 12px;font-size:13px;cursor:pointer}
 #meet .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:5}
 #meet .fab button{height:58px;border:0;border-radius:29px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer}
 #meet .fab .mic{width:58px;background:#141416;color:#fff;font-size:26px}
@@ -37,6 +38,7 @@
 #mform .voice{background:#141416;color:#fff;border-radius:14px;padding:11px 13px;font-size:14px;margin:4px 0 6px;display:none}
 #mform .voice.on{display:block}
 #mform .voice .q{color:var(--brand);font-weight:800;font-size:11px;letter-spacing:.08em;margin-bottom:4px}
+#mform .noday{margin-top:8px;color:#ffb4a8;font-weight:700}#mform input.miss{border-color:#c62828}
 #mform label.lb{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin:12px 0 4px;letter-spacing:.04em;text-transform:uppercase}
 #mform input,#mform textarea{width:100%;background:#fff;border:1.5px solid #dde3e7;border-radius:10px;padding:10px 11px;font:inherit;font-size:16px;color:var(--ink)}
 #mform input:focus,#mform textarea:focus{outline:none;border-color:var(--brand)}

@@ -29,12 +29,13 @@ function dayTitle(ds){const d=new Date(ds+'T12:00'),t=new Date();t.setHours(12,0
 /* ---------- изглед ---------- */
 const host=document.createElement('section');host.id='meet';
 host.innerHTML=`<div class="wrap"><div class="hd"><h2>Срещи</h2><span class="cnt"></span></div><div class="warnbox"></div><div class="lst"></div>
-  <button class="past" type="button"></button></div>
+  <button class="past" type="button"></button>
+  <div class="bk"><button type="button" class="exp">⬇ Изнеси срещите</button><button type="button" class="imp">⬆ Внеси срещи</button><input type="file" accept=".json,application/json" hidden></div></div>
   <div class="fab"><button class="mic" type="button" title="Кажи срещата с глас">🎤</button><button class="plus" type="button">＋ Нова среща</button></div>`;
 $('#frames').appendChild(host);
 const form=document.createElement('div');form.id='mform';
 form.innerHTML=`<form autocomplete="off"><div class="top"><h3>Нова среща</h3><button type="button" class="cls">✕ Затвори</button></div>
-  <div class="voice"><div class="q">🎤 КАЗАХТЕ:</div><div class="said"></div></div>
+  <div class="voice"><div class="q">🎤 КАЗАХТЕ:</div><div class="said"></div><div class="noday" hidden>Не разбрах деня, избери дата.</div></div>
   <label class="lb">Вид</label><div class="ch one typ">${TYPES.map(t=>`<button type="button" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
   <label class="lb" for="m-who">Клиент</label><input id="m-who" name="who" placeholder="Име на клиента">
   <div class="two"><div><label class="lb" for="m-date">Дата</label><input id="m-date" type="date" name="date" required></div>
@@ -96,7 +97,8 @@ chMany.onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('o
 function openForm(m,said){editId=m&&m.id||null;const d=m||{};
   form.querySelector('h3').textContent=editId?'Промени срещата':'Нова среща';
   const tom=new Date();tom.setDate(tom.getDate()+1);
-  F.who.value=d.who||'';F.date.value=d.date||ymd(tom);F.time.value=d.time||'';F.place.value=d.place||'';F.phone.value=d.phone||'';F.note.value=d.note||'';
+  F.who.value=d.who||'';F.date.value=d.date||(said?'':ymd(tom)); /* от глас без разпознат ден — празно, за да не мине „утре“ незабелязано */
+  const nd=!!said&&!d.date;form.querySelector('.noday').hidden=!nd;F.date.classList.toggle('miss',nd);F.time.value=d.time||'';F.place.value=d.place||'';F.phone.value=d.phone||'';F.note.value=d.note||'';
   const ty=d.type||'measure';chOne.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===ty));
   const rem=d.rem||['d1','h1'];chMany.querySelectorAll('button').forEach(x=>x.classList.toggle('on',rem.includes(x.dataset.v)));
   const v=form.querySelector('.voice');v.classList.toggle('on',!!said);form.querySelector('.said').textContent=said?'„'+said+'“':'';
@@ -104,6 +106,7 @@ function openForm(m,said){editId=m&&m.id||null;const d=m||{};
   form.classList.add('on');form.scrollTop=0;
   if(!m&&!said)setTimeout(()=>F.who.focus(),50);
 }
+F.date.addEventListener('input',()=>{if(F.date.value){form.querySelector('.noday').hidden=true;F.date.classList.remove('miss')}});
 const closeForm=()=>form.classList.remove('on');
 form.querySelector('.cls').onclick=closeForm;
 form.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
@@ -183,6 +186,12 @@ const NUM={'нула':0,'един':1,'една':1,'едно':1,'два':2,'дв�
   'петнайсет':15,'петнадесет':15,'шестнайсет':16,'шестнадесет':16,'седемнайсет':17,'седемнадесет':17,'осемнайсет':18,'осемнадесет':18,
   'деветнайсет':19,'деветнадесет':19,'двайсет':20,'двадесет':20,'двайсет и един':21,'двадесет и един':21,'двайсет и два':22,'двадесет и два':22,
   'двайсет и три':23,'двадесет и три':23,'трийсет':30,'тридесет':30,'четирийсет':40,'четиридесет':40,'петдесет':50};
+for(const b of [['двайсет',20],['двадесет',20],['трийсет',30],['тридесет',30]])['един','два','три','четири','пет','шест','седем','осем','девет'].forEach((w,i)=>{if(b[1]+i<31)NUM[b[0]+' и '+w]=b[1]+i+1});
+/* редни числа за дати: „пети“, „двайсет и пети“ */
+const ORD={'първи':1,'втори':2,'трети':3,'четвърти':4,'пети':5,'шести':6,'седми':7,'осми':8,'девети':9,'десети':10};
+for(const w of Object.keys(NUM)){const n=NUM[w];if(n>10&&(n<20||n===20||n===30))ORD[w+'и']=n}
+for(const b of [['двайсет',20],['двадесет',20],['трийсет',30],['тридесет',30]])['първи','втори','трети','четвърти','пети','шести','седми','осми','девети'].forEach((w,i)=>{if(b[1]+i<31)ORD[b[0]+' и '+w]=b[1]+i+1});
+const DW=Object.keys({...NUM,...ORD}).sort((a,b)=>b.length-a.length).join('|'),dnum=s=>ORD[s]||num(s);
 const NW=Object.keys(NUM).sort((a,b)=>b.length-a.length).join('|');
 const NUMRE='(\\d{1,2}|'+NW+')';
 const num=s=>s==null?null:/^\d+$/.test(s)?+s:NUM[s];
@@ -198,8 +207,10 @@ function parse(text){
   if(/(?<![а-яА-Яa-z0-9])вдругиден(?![а-яА-Яa-z0-9])/.test(t)){d=new Date(now);d.setDate(d.getDate()+2);cut(/(?<![а-яА-Яa-z0-9])вдругиден(?![а-яА-Яa-z0-9])/)}
   else if(/(?<![а-яА-Яa-z0-9])утре(?![а-яА-Яa-z0-9])/.test(t)){d=new Date(now);d.setDate(d.getDate()+1);cut(/(?<![а-яА-Яa-z0-9])утре(?![а-яА-Яa-z0-9])/)}
   else if(/(?<![а-яА-Яa-z0-9])днес(?![а-яА-Яa-z0-9])/.test(t)){d=new Date(now);cut(/(?<![а-яА-Яa-z0-9])днес(?![а-яА-Яa-z0-9])/)}
-  let m=t.match(new RegExp('(?:на )?(\\d{1,2}|'+NW+')(?:-?(?:ти|ви|ри|ми))?\\.? ('+MO.join('|')+')'));
-  if(m&&num(m[1])){d=new Date(now.getFullYear(),MO.indexOf(m[2]),num(m[1]));if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setFullYear(d.getFullYear()+1);cut(m[0])}
+  let m=t.match(new RegExp('(?<![а-яa-z0-9])след (?:('+NUMRE.slice(1,-1)+') )?(дни|ден|седмици|седмица)(?![а-я])'));
+  if(m&&(m[1]||/ден|седмица/.test(m[2]))){d=new Date(now);d.setDate(d.getDate()+(m[1]?num(m[1]):1)*(/^сед/.test(m[2])?7:1));cut(m[0])}
+  else if((m=t.match(new RegExp('(?<![а-яa-z0-9])(?:на )?(\\d{1,2}|'+DW+')(?:-?(?:ти|ви|ри|ми))?\\.? ('+MO.join('|')+')')))&&dnum(m[1])){
+    const n=dnum(m[1]),mo=MO.indexOf(m[2]);d=new Date(now.getFullYear(),mo,n);if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d=new Date(now.getFullYear()+1,mo,n);if(d.getMonth()!==mo)d=null;cut(m[0])}
   else if((m=t.match(/(?:на )?(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/))&&!/\d{1,2}[:.]\d{2}\s*(ч|$)/.test(m[0])&&+m[2]<=12&&+m[2]>0){
     let y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setFullYear(y+1);cut(m[0])}
   else if((m=t.match(/(?:в |във |на )?(?:(следващ(?:ия|ата)?|другия|другата) )?(понеделник|вторник|сряда|четвъртък|петък|събота|неделя)/))){
@@ -233,6 +244,23 @@ function parse(text){
   if(place.length)o.place=place.map(pick).join(', ').replace(/(^|\s)(\S)/g,(q,b,c)=>b+c.toUpperCase()).replace(/(^|\s)(Ул|Бул|Кв|Бл)(\.|(?=\s))/g,(q,b,c)=>b+c.toLowerCase()+'.').replace(/\.\./g,'.');
   if(note.length)o.note=note.map(pick).join(', ');
   return o}
+/* ---------- резервно копие ---------- */
+host.querySelector('.exp').onclick=()=>{if(!list.length){toast('Няма срещи за изнасяне.');return}
+  const u=URL.createObjectURL(new Blob([JSON.stringify({app:'KRAFTPROJECT-sreshti',v:1,saved:new Date().toISOString(),meetings:list},null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='KRAFT-sreshti-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast('Изнесени срещи: '+list.length+'. Запази файла на сигурно място.')};
+const bkIn=host.querySelector('.bk input');host.querySelector('.imp').onclick=()=>bkIn.click();
+bkIn.onchange=async()=>{const f=bkIn.files[0];bkIn.value='';if(!f)return;
+  let d=null;try{d=JSON.parse(await f.text())}catch(e){}
+  if(!d||d.app!=='KRAFTPROJECT-sreshti'||!Array.isArray(d.meetings)){toast('Това не е файл със срещи от KRAFTPROJECT.');return}
+  const str=v=>typeof v==='string'?v:'',have=new Set(list.map(m=>m.id)),add=[];let same=0,bad=0;
+  for(const m of d.meetings){
+    if(!m||!/^[\w-]{1,40}$/.test(m.id)||!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||!/^\d{2}:\d{2}$/.test(m.time)){bad++;continue}
+    if(have.has(m.id)){same++;continue}have.add(m.id);
+    add.push({id:m.id,type:TYPES.some(x=>x[0]===m.type)?m.type:'other',who:str(m.who),date:m.date,time:m.time,place:str(m.place),phone:str(m.phone),note:str(m.note),
+      rem:(Array.isArray(m.rem)?m.rem:[]).filter(r=>REMS.some(x=>x[0]===r)),done:!!m.done,sent:m.sent&&typeof m.sent==='object'?m.sent:{}})}
+  if(add.length){list=list.concat(add);save()}
+  toast('Добавени: '+add.length+(same?' · вече ги има: '+same:'')+(bad?' · повредени: '+bad:''),6000)};
 window.Meet={render,badge,tick,parse};
 render();badge();setTimeout(tick,1500);
 })();
